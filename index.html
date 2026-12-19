@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Giáng Sinh An Lành 🎄</title>
+  <!-- Font chữ mềm mại, dễ thương từ Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Nền bầu trời sao & tuyết rơi xuyên suốt toàn bộ website -->
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
+
+  <!-- Lớp ánh sáng flash khi chuyển cảnh -->
+  <div id="transition-flash" aria-hidden="true"></div>
+
+  <!-- Lớp đồi tuyết trắng nhấp nhô phía dưới màn hình -->
+  <div class="snow-ground" aria-hidden="true">
+    <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
+      <path class="snow-back" d="M0,70 C240,130 480,20 720,80 C960,140 1200,30 1440,75 L1440,160 L0,160 Z"></path>
+      <path class="snow-front" d="M0,95 C200,40 420,135 720,95 C1020,55 1260,130 1440,85 L1440,160 L0,160 Z"></path>
+    </svg>
+  </div>
+
+  <!-- Container chính chứa 4 màn hình -->
+  <main id="app">
+
+    <!-- ================= PHẦN 1: MÀN HÌNH NHẬP MẬT KHẨU ================= -->
+    <section id="screen-passcode" class="screen active" aria-label="Màn hình nhập mật khẩu">
+      <div class="passcode-card">
+        <div class="card-glow"></div>
+        <h1 class="passcode-title">Nhập pass nha</h1>
+        <p class="passcode-hint" id="passcode-hint">Gợi ý: ngày đặc biệt (sn tớ á)</p>
+
+        <!-- 4 dấu tròn đại diện cho 4 chữ số mật khẩu -->
+        <div class="pin-dots" id="pin-dots" aria-label="Trạng thái mật khẩu">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+
+        <!-- Thông báo lỗi dễ thương -->
+        <p class="passcode-error" id="passcode-error" role="alert"></p>
+
+        <!-- Bàn phím số điện thoại -->
+        <div class="keypad" id="keypad">
+          <button type="button" class="key" data-num="1">1</button>
+          <button type="button" class="key" data-num="2">2</button>
+          <button type="button" class="key" data-num="3">3</button>
+          <button type="button" class="key" data-num="4">4</button>
+          <button type="button" class="key" data-num="5">5</button>
+          <button type="button" class="key" data-num="6">6</button>
+          <button type="button" class="key" data-num="7">7</button>
+          <button type="button" class="key" data-num="8">8</button>
+          <button type="button" class="key" data-num="9">9</button>
+          <button type="button" class="key key-empty" disabled aria-hidden="true"></button>
+          <button type="button" class="key" data-num="0">0</button>
+          <button type="button" class="key key-delete" id="btn-delete" aria-label="Xóa ký tự cuối">⌫</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PHẦN 2: MÀN HÌNH CÂY THÔNG GIÁNG SINH ================= -->
+    <section id="screen-tree" class="screen" aria-label="Màn hình cây thông Giáng sinh">
+      <div class="tree-stage">
+        <!-- Bươm bướm phát sáng bay quanh cây -->
+        <div class="butterflies-layer" id="tree-butterflies" aria-hidden="true"></div>
+
+        <!-- Vùng tương tác cây thông -->
+        <button type="button" class="tree-button" id="tree-button" aria-label="Chạm vào cây thông để mở lời chúc">
+          <!-- Nếu có images/tree.png trong thư mục và bật useCustomTreeImage = true sẽ hiện ảnh này -->
+          <img id="custom-tree-img" src="images/tree.png" alt="Cây thông Giáng sinh" class="hidden" />
+
+          <!-- Cây thông SVG lung linh mặc định (không cần ảnh ngoài vẫn cực đẹp) -->
+          <svg id="svg-tree" viewBox="0 0 360 440" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fff9c4" stop-opacity="1" />
+                <stop offset="50%" stop-color="#ffd54f" stop-opacity="0.6" />
+                <stop offset="100%" stop-color="#ffd54f" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="treeGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#1b7a53" />
+                <stop offset="100%" stop-color="#0b3d28" />
+              </linearGradient>
+              <linearGradient id="treeGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#229666" />
+                <stop offset="100%" stop-color="#0e4a31" />
+              </linearGradient>
+              <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Hào quang sau cây -->
+            <ellipse cx="180" cy="240" rx="135" ry="155" fill="#4fc3f7" opacity="0.08" />
+
+            <!-- Thân cây -->
+            <rect x="158" y="340" width="44" height="58" rx="6" fill="#5d4037" />
+            <rect x="164" y="340" width="12" height="58" fill="#795548" opacity="0.6" />
+
+            <!-- Các tầng lá thông -->
+            <path d="M180 155 L50 350 Q180 375 310 350 Z" fill="url(#treeGrad1)" />
+            <path d="M180 110 L75 275 Q180 298 285 275 Z" fill="url(#treeGrad2)" />
+            <path d="M180 65 L105 200 Q180 220 255 200 Z" fill="url(#treeGrad1)" />
+
+            <!-- Tuyết đọng nhẹ trên tán cây -->
+            <path d="M180 65 L145 128 Q180 140 215 128 Z" fill="#e8f6ff" opacity="0.22" />
+            <path d="M105 200 Q180 220 255 200 L248 190 Q180 208 112 190 Z" fill="#ffffff" opacity="0.35" />
+            <path d="M75 275 Q180 298 285 275 L278 264 Q180 284 82 264 Z" fill="#ffffff" opacity="0.3" />
+
+            <!-- Dây đèn kim tuyến -->
+            <path d="M135 162 Q180 185 225 162" fill="none" stroke="#ffe082" stroke-width="2.5" opacity="0.85" />
+            <path d="M102 238 Q180 272 258 238" fill="none" stroke="#ffe082" stroke-width="2.5" opacity="0.85" />
+            <path d="M75 318 Q180 358 285 318" fill="none" stroke="#ffe082" stroke-width="2.5" opacity="0.85" />
+
+            <!-- Các hộp quà dưới chân cây -->
+            <!-- Quà đỏ -->
+            <g transform="translate(88, 345)">
+              <rect x="0" y="10" width="52" height="44" rx="5" fill="#e53935" />
+              <rect x="22" y="10" width="8" height="44" fill="#ffd54f" />
+              <rect x="-3" y="4" width="58" height="10" rx="3" fill="#ef5350" />
+              <rect x="22" y="4" width="8" height="10" fill="#ffe082" />
+            </g>
+            <!-- Quà xanh dương -->
+            <g transform="translate(215, 352)">
+              <rect x="0" y="8" width="46" height="38" rx="5" fill="#29b6f6" />
+              <rect x="19" y="8" width="8" height="38" fill="#ffffff" />
+              <rect x="-3" y="2" width="52" height="9" rx="3" fill="#4fc3f7" />
+              <rect x="19" y="2" width="8" height="9" fill="#e3f2fd" />
+            </g>
+            <!-- Quà vàng nhỏ -->
+            <g transform="translate(152, 365)">
+              <rect x="0" y="6" width="38" height="30" rx="4" fill="#ffb300" />
+              <rect x="15" y="6" width="7" height="30" fill="#e53935" />
+              <rect x="-2" y="1" width="42" height="7" rx="2" fill="#ffca28" />
+            </g>
+
+            <!-- Nhóm bóng đèn & quả châu (sẽ được JS thêm hiệu ứng nhấp nháy) -->
+            <g id="tree-ornaments"></g>
+
+            <!-- Ngôi sao đỉnh cây -->
+            <g class="tree-top-star" filter="url(#softGlow)">
+              <circle cx="180" cy="56" r="32" fill="url(#starGlow)" />
+              <polygon points="180,28 188,48 210,48 192,61 198,82 180,69 162,82 168,61 150,48 172,48" fill="#fff176" stroke="#ffd54f" stroke-width="1.5" />
+            </g>
+          </svg>
+        </button>
+
+        <p class="tree-prompt">Chạm vào cây thông nhé 🎄</p>
+      </div>
+    </section>
+
+    <!-- ================= PHẦN 3: MÀN HÌNH LỜI CHÚC GIÁNG SINH ================= -->
+    <section id="screen-message" class="screen" aria-label="Màn hình lời chúc Giáng sinh">
+      <div class="message-card">
+        <div class="message-sparkles" aria-hidden="true">✦ ❄ ✦</div>
+        <h2 class="message-title">Chào Các tình yêu của Quanh nha</h2>
+        <p class="message-body">
+          Giáng Sinh lại về rồi! 🎅
+Chúc tất cả những người bạn của tui có một mùa Noel thật ấm áp, vui vẻ và ngập tràn những điều tốt đẹp. Mong rằng mỗi người đều sẽ có thật nhiều niềm vui, luôn mạnh khỏe, gặp nhiều may mắn và đạt được những điều mình mong muốn.
+Cảm ơn vì đã xuất hiện, cùng nhau tạo nên những kỷ niệm đáng nhớ trong suốt thời gian qua. Dù sau này mỗi người có thể đi trên những con đường khác nhau, mong rằng chúng ta vẫn sẽ luôn nhớ về nhau bằng những điều thật đẹp.
+Merry Christmas! Chúc mọi người một mùa Giáng Sinh an lành và hạnh phúc! ❤️
+        </p>
+        <button type="button" class="btn-close-message" id="btn-close-message">Đóng</button>
+      </div>
+    </section>
+
+    <!-- ================= PHẦN 4: MÀN HÌNH TRÁI TIM GHÉP TỪ NHIỀU BỨC ẢNH ================= -->
+    <section id="screen-heart" class="screen" aria-label="Màn hình trái tim ghép ảnh">
+      <div class="heart-stage">
+        <div class="butterflies-layer" id="heart-butterflies" aria-hidden="true"></div>
+        <div class="heart-collage" id="heart-collage" aria-label="Trái tim kỷ niệm"></div>
+        <p class="heart-caption">Chạm vào từng bức ảnh để xem lớn hơn nhé ✨</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Nút Play / Pause Music ở góc dưới bên trái -->
+  <button type="button" id="music-toggle" class="music-btn" aria-label="Bật hoặc tắt nhạc nền">
+    <span class="music-icon">♪</span>
+    <span class="music-text">Play Music</span>
+  </button>
+
+  <!-- Modal xem ảnh lớn hơn (Lightbox) -->
+  <div id="photo-modal" class="photo-modal" aria-hidden="true" role="dialog" aria-label="Xem ảnh lớn">
+    <button type="button" class="modal-close" id="modal-close" aria-label="Đóng ảnh">&times;</button>
+    <div class="modal-content" id="modal-content"></div>
+    <p class="modal-caption" id="modal-caption"></p>
+  </div>
+
+  <!-- Audio nhạc nền -->
+  <audio id="bg-music" loop preload="auto" playsinline></audio>
+
+  <script src="script.js"></script>
+</body>
+</html>
